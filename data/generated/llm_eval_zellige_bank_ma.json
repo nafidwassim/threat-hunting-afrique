@@ -1,0 +1,9 @@
+{
+  "profile": "zellige-bank-ma",
+  "model": "mistral:7b",
+  "items": 20,
+  "exploitable_rate": 0.7,
+  "hallucinated_technique_rate": 0.0,
+  "mean_jaccard_vs_rules": 0.74,
+  "human_review": "à faire : remplir verdict_analyste dans le CSV (au moins 2 relecteurs pour mesurer l'accord)"
+}
