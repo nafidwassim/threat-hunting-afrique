@@ -59,15 +59,26 @@ set_text(ps[4], "Rapport de Projet 3pH « PIC »")
 set_text(ps[5], "Sujet : ")
 r7 = ps[7].findall(qn("w:r"))
 r7[0].find(qn("w:t")).text = "Threat Hunting à l’échelle africaine, modèle multi-sources augmenté par l’IA. "
-r7[1].find(qn("w:t")).text = "Dossier Go/noGo"
-set_text(ps[16], "")
-set_text(ps[17], "Wassim Nafid")
-set_text(ps[18], "Encadrant : [à compléter]")
-set_text(ps[19], "[Membres à compléter]")
-set_text(ps[20], "")
-set_text(ps[21], "[Chef de projet]")
+r7[1].find(qn("w:t")).text = "Dossier Go/noGo et mi-parcours"
+set_text(ps[15], "Réalisé par : Wassim NAFID")
+set_text(ps[16], "MAKHOUKH Oussma")
+set_text(ps[17], "El ABSSI Sami")
+set_text(ps[18], "Haddaji Moncef")
+set_text(ps[19], "")
+set_text(ps[20], "Encadrant : anas HARCHI")
+set_text(ps[21], "HOUEKPO DANNON, Gilchris Mahunan")
+set_text(ps[22], "")
+for k in range(15, 22):   # mise en forme homogène (aucun gras) pour la liste des membres et des encadrants
+    for r in ps[k].iter(qn("w:r")):
+        rpr = r.find(qn("w:rPr"))
+        if rpr is None:
+            rpr = OxmlElement("w:rPr"); r.insert(0, rpr)
+        for tag in ("w:b", "w:bCs"):
+            for el in rpr.findall(qn(tag)):
+                rpr.remove(el)
+            el = OxmlElement(tag); el.set(qn("w:val"), "0"); rpr.insert(0, el)
 set_text(ps[23], "")
-for k in (8, 10, 11, 12, 13, 14, 22, 24, 25, 26):   # paragraphes vides : on resserre la page de garde pour tenir sur une page
+for k in (8, 10, 11, 12, 13, 14, 24, 25, 26):   # paragraphes vides : on resserre la page de garde pour tenir sur une page
     pp = ps[k]
     if not "".join(t.text or "" for t in pp.iter(qn("w:t"))).strip() and pp.getparent() is not None and not list(pp.iter(qn("w:drawing"))) and not list(pp.iter(qn("w:pict"))):
         pp.getparent().remove(pp)
@@ -232,9 +243,9 @@ marker_front = new_p("Normal")  # sera remplacé par TOC + listes
 
 pagebreak()
 HH(1, "Introduction")
-P("Ce document est le dossier remis pour la **séance de suivi n°1 (Go/noGo)** du projet 3pH « Threat Hunting à l’échelle africaine : modèle multi-sources augmenté par l’IA, applicable à toute entreprise » (PIC, 5ème année, S9). Il présente l’état réel du projet : ce qui est **réalisé et testé**, ce qui est **rédigé mais non déployé**, et ce qui **reste à faire**. Il suit la liste de revue de la séance 2 : planification, architecture, pipeline de collecte, journal de collecte dark web, profils et données des entreprises fictives, choix des modèles d’IA, défi Go/noGo et premier test de généricité.")
+P("Ce document regroupe le dossier de la **séance de suivi n°1 (Go/noGo)**, état au 08/11/2026 (chapitres 1 à 9), et celui de la **séance de suivi n°2 (mi-parcours)**, état au 06/12/2026 (chapitres 10 à 15). Il concerne le projet 3pH « Threat Hunting à l’échelle africaine : modèle multi-sources augmenté par l’IA, applicable à toute entreprise » (PIC, 5ème année, S9). Il présente l’état réel du projet : ce qui est **réalisé et testé**, ce qui est **rédigé mais non déployé**, et ce qui **reste à faire**. Il suit la liste de revue de la séance 2 (Go/noGo) : planification, architecture, pipeline de collecte, journal de collecte dark web, profils et données des entreprises fictives, choix des modèles d’IA, défi Go/noGo et premier test de généricité.")
 P("Le contexte est celui d’un consulting auprès d’un groupement d’entreprises africaines de secteurs différents, exposées à des menaces qui visent le continent (phishing et BEC, rançongiciels, fraude mobile money et SIM swap, revente de données, hacktivisme) mais qui disposent de peu de renseignement adapté à leur contexte. Notre réponse est un modèle de chasse **piloté par un profil d’entreprise** : changer d’entreprise revient à changer un fichier de configuration, pas le code.")
-CALLOUT("**Lecture du statut.** Trois niveaux sont utilisés tout au long du rapport. **Réalisé** : code ou donnée produit et vérifié par des tests exécutés (31 tests automatisés passent). **Rédigé** : fichier écrit mais jamais exécuté dans l’environnement cible (stack Docker, règles Wazuh) faute de laboratoire à ce stade. **À faire** : non commencé. Aucune fonctionnalité « en cours » n’est présentée comme acquise.")
+CALLOUT("**Lecture du statut (état au Go/noGo, chapitres 1 à 9 ; le chapitre 10 donne l’état au mi-parcours).** Trois niveaux sont utilisés tout au long du rapport. **Réalisé** : code ou donnée produit et vérifié par des tests exécutés (31 tests automatisés passaient à cette date ; 34 au mi-parcours). **Rédigé** : fichier écrit mais jamais exécuté dans l’environnement cible (stack Docker, règles Wazuh) faute de laboratoire à ce stade. **À faire** : non commencé. Aucune fonctionnalité « en cours » n’est présentée comme acquise.")
 P("Le plan est le suivant : le chapitre 1 fixe le cadre éthique et légal ; le chapitre 2 cartographie la menace africaine pour les deux secteurs retenus ; le chapitre 3 décrit l’architecture et les choix d’outils et d’IA ; le chapitre 4 présente les profils et le premier test de généricité ; le chapitre 5 traite du pipeline de collecte, de la cotation et du TLP ; le chapitre 6 du scoring ; le chapitre 7 du défi Go/noGo ; le chapitre 8 de la planification ; le chapitre 9 de l’état d’avancement, des risques et de l’auto-évaluation.")
 
 pagebreak()
@@ -395,7 +406,7 @@ P("**Lecture critique.** La décision « chasse » est correcte (précision 0,86
 HH(2, "Classification des publications")
 P("Un classifieur TF-IDF + régression logistique seul atteint une exactitude de **0,50** en validation croisée à 5 plis : il est insuffisant avec 10 exemples par classe et un jeu bilingue. Un **lexique bilingue** avec repli sur le modèle atteint **0,90** (F1 macro 0,90), mais ce chiffre est **optimiste** car le lexique a été écrit en connaissant le jeu. Nous ne le présentons pas comme une performance ; la vraie mesure se fera sur des items réels. Voie d’amélioration : embeddings multilingues, traduction préalable et jeu de 300 items ou plus.")
 HH(2, "Hypothèses de chasse et garde-fous du LLM")
-P("`thab/hypotheses.py` produit une hypothèse **par règles** (catégorie du renseignement → techniques ATT&CK candidates, filtrées par le profil de menace) ou **par LLM local**. Le LLM reçoit une liste blanche d’identifiants de techniques ; toute technique hors liste est rejetée, une sortie non JSON ou un serveur injoignable renvoie « aucune hypothèse » et le repli par règles prend le relais (testé avec des réponses simulées). **Aucun vrai modèle n’a été interrogé** à ce stade (Ollama non installé) : la qualité des hypothèses du LLM n’est pas évaluée. Les requêtes de chasse associées sont des **pseudo-requêtes** ; seules deux versions exécutables sont rédigées (`hunts/wazuh/`) et elles restent à valider avec `wazuh-logtest`.")
+P("`thab/hypotheses.py` produit une hypothèse **par règles** (catégorie du renseignement → techniques ATT&CK candidates, filtrées par le profil de menace) ou **par LLM local**. Le LLM reçoit une liste blanche d’identifiants de techniques ; toute technique hors liste est rejetée, une sortie non JSON ou un serveur injoignable renvoie « aucune hypothèse » et le repli par règles prend le relais (testé avec des réponses simulées). À la date du Go/noGo (08/11/2026), **aucun vrai modèle n’avait été interrogé** (Ollama non installé) et la qualité des hypothèses du LLM n’était pas évaluée ; l’évaluation réelle sur Mistral 7B figure au chapitre 12. Les requêtes de chasse associées sont des **pseudo-requêtes** ; seules deux versions exécutables sont rédigées (`hunts/wazuh/`) et elles restent à valider avec `wazuh-logtest`.")
 
 pagebreak()
 HH(1, "Défi Go/noGo : du renseignement à l’hypothèse de chasse")
@@ -427,23 +438,23 @@ P("**INTEL-002 (SIM swap, Kenya, INTERPOL 2026, A2)** : chasse prioritaire pour 
 pagebreak()
 HH(1, "Planification et répartition des tâches")
 HH(2, "Calendrier")
-P("Le calendrier suit la fiche de projet : lancement en S1 (27/10/2026), Go/noGo en S4 (17/11), mi-parcours environ trois semaines plus tard (S7, 08/12) et soutenance environ quatre semaines après (S11, 05/01/2027). Les dates exactes de séances sont **à confirmer avec l’encadrant**.")
+P("Le calendrier suit la fiche de projet : lancement en S1 (27/10/2026), Go/noGo en S4 (17/11), mi-parcours environ trois semaines plus tard (S7, 08/12) et soutenance environ quatre semaines après (S11, 05/01/2027). Ces dates sont celles de la fiche de projet ; l’encadrant peut les ajuster.")
 FIGURE("fig3_gantt.png", "Planning prévisionnel du projet", 15.5)
 HH(2, "Répartition des tâches (qui fait quoi)")
-CALLOUT("**À compléter par le chef de projet.** Je ne connais ni la composition du groupe ni son chef de projet : la colonne « Responsable » contient une proposition à ajuster. Le document de planification est sous la responsabilité du chef de projet.")
-T(["Lot", "Contenu", "Livrables", "Responsable (proposé)", "Échéance"],
-  [["L1 Architecture et infra", "VM et réseaux isolés, Docker Compose, déploiement MISP, Wazuh, DFIR-IRIS", "Plateforme reproductible, schémas", "[Membre A]", "S5"],
-   ["L2 Collecte et sources", "Validation des sources, collecteurs, protocole dark web, journal", "Pipeline, journal à jour", "[Membre B]", "S6"],
-   ["L3 Profils, scoring, cotation", "Profils, modules, scoring, Amirauté/TLP, STIX", "Config, code, jeu annoté", "Wassim Nafid", "S4 puis S7"],
-   ["L4 IA locale", "Classifieur, similarité, LLM local, anomalies, métriques", "Modèles évalués", "Wassim Nafid", "S7"],
-   ["L5 Chasse et réponse", "Générateurs, hypothèses ATT&CK, requêtes Wazuh, DFIR-IRIS, tableau de bord", "Chasses validées, cas", "[Membre C]", "S8-S9"],
-   ["L6 Qualité et rapport", "Dépôt GitHub, tests de généricité, rapport, soutenance", "Rapport PDF, support", "[Chef de projet]", "S10-S11"]],
-  [3.0, 5.2, 3.2, 3.0, 2.0], "Lots de travail, livrables et responsables (proposition)", size=8)
+CALLOUT("**Organisation.** Le chef de projet est Wassim NAFID. L’équipe (Wassim NAFID, MAKHOUKH Oussma, El ABSSI Sami, Haddaji Moncef) travaille de façon collective sur un poste commun : tous les membres participent aux lots, dont la responsabilité est donc partagée. Le chef de projet assure la coordination, la tenue du dépôt GitHub, du journal de validation et la validation des livrables.", "E3F4EC")
+T(["Lot", "Contenu", "Livrables", "Responsabilité", "Échéance"],
+  [["L1 Architecture et infra", "VM et réseaux isolés, Docker Compose, déploiement MISP, Wazuh, DFIR-IRIS", "Plateforme reproductible, schémas", "Équipe (coordination : W. NAFID)", "S5"],
+   ["L2 Collecte et sources", "Validation des sources, collecteurs, protocole dark web, journal", "Pipeline, journal à jour", "Équipe (coordination : W. NAFID)", "S6"],
+   ["L3 Profils, scoring, cotation", "Profils, modules, scoring, Amirauté/TLP, STIX", "Config, code, jeu annoté", "Équipe (coordination : W. NAFID)", "S4 puis S7"],
+   ["L4 IA locale", "Classifieur, similarité, LLM local, anomalies, métriques", "Modèles évalués", "Équipe (coordination : W. NAFID)", "S7"],
+   ["L5 Chasse et réponse", "Générateurs, hypothèses ATT&CK, requêtes Wazuh, DFIR-IRIS, tableau de bord", "Chasses validées, cas", "Équipe (coordination : W. NAFID)", "S8-S9"],
+   ["L6 Qualité et rapport", "Dépôt GitHub, tests de généricité, rapport, soutenance", "Rapport PDF, support", "Équipe (coordination : W. NAFID)", "S10-S11"]],
+  [3.0, 5.2, 3.2, 3.0, 2.0], "Lots de travail, livrables et responsabilités", size=8)
 
 HH(1, "État d’avancement, risques et auto-évaluation")
-HH(2, "État d’avancement")
+HH(2, "État d’avancement au Go/noGo")
 T(["Élément demandé en séance 2", "État", "Preuve / commentaire"],
-  [["Document de planification", "Réalisé (à valider par le chef de projet)", "Chapitre 8 ; tâches nominatives à compléter"],
+  [["Document de planification", "Réalisé", "Chapitre 8 : lots, livrables, échéances et organisation de l’équipe"],
    ["Architecture (zones, MISP, Wazuh, IRIS)", "Conçue ; infrastructure non déployée", "Figures 1-2 ; `infra/docker-compose.yml` rédigé, non testé"],
    ["Pipeline : sources, cotation, TLP", "Code réalisé et testé ; sources non validées", "9 sources proposées ; 5 collecteurs testés hors ligne ; 0 test réseau"],
    ["Journal de collecte dark web", "Ouvert, vide", "Aucune session ; protocole et garde-fou en place"],
@@ -453,10 +464,11 @@ T(["Élément demandé en séance 2", "État", "Preuve / commentaire"],
    ["Test de généricité", "Réalisé sur un profil écrit par nous", "À refaire avec le profil de l’encadrant"],
    ["Dépôt GitHub", "Dépôt local prêt ; non publié", "Création et historique des contributions de chaque membre à faire"]],
   [5.0, 4.6, 6.8], "Avancement par rapport à la liste de revue de la séance 2", size=8)
-HH(2, "Extrait du journal de validation")
+HH(2, "Extrait du journal de validation (état au Go/noGo)")
+P("Les entrées VAL-001 à VAL-010 décrivent l’état au 08/11/2026 (par exemple, le LLM n’était alors pas installé) ; les entrées suivantes, jusqu’à VAL-017, sont au chapitre 15.")
 T(["ID", "Artefact", "Résultat observé", "Écart", "Correction"],
-  [[r["id"], r["artefact"], r["resultat_observe"], r["ecart"], r["correction"]] for r in val_rows],
-  [1.2, 3.0, 4.0, 4.2, 4.0], "Journal de validation (10 entrées ; fichier complet `journals/journal_validation.csv`)", size=7)
+  [[r["id"], r["artefact"], r["resultat_observe"], r["ecart"], r["correction"]] for r in val_rows[:10]],
+  [1.2, 3.0, 4.0, 4.2, 4.0], "Journal de validation, entrées VAL-001 à VAL-010 (fichier complet journals/journal_validation.csv)", size=7)
 HH(2, "Risques")
 T(["Risque", "Probabilité / impact", "Mitigation"],
   [["Source dark web non validée à temps", "Moyenne / forte", "Collecte restreinte aux sources OSINT et institutionnelles ; informations dark web secondaires"],
@@ -471,16 +483,20 @@ HH(2, "Auto-évaluation face aux critères du Go/noGo")
 T(["Critère de la fiche", "Auto-évaluation"],
   [["Pertinence de l’architecture", "Satisfaisante sur le papier (4 zones, 7 étapes) ; **non démontrée** tant que la stack n’est pas déployée"],
    ["Avancement du pipeline et des profils", "Bon côté code, données et profils ; **insuffisant côté sources validées et tests réseau**"],
-   ["Qualité de la planification et des rôles", "Planning prêt ; **rôles nominatifs à compléter**"],
+   ["Qualité de la planification et des rôles", "Planning prêt ; équipe en travail collectif sur un poste commun, coordination par le chef de projet"],
    ["Respect du cadre dark web et test de généricité", "Cadre respecté (aucune collecte directe) ; test de généricité partiel (profil écrit par nous)"],
-   ["Travail en équipe", "Non évaluable dans ce document ; dépend de l’historique de contributions"]],
+   ["Travail en équipe", "Travail collectif sur un poste commun ; les contributions passent par un seul compte GitHub à ce jour (voir chapitre 15)"]],
   [5.4, 11.0], "Auto-évaluation", first_bold=True)
 CALLOUT("**Recommandation : GO conditionnel.** Le modèle, le code et les données sont suffisamment avancés pour passer à la phase suivante, à condition de lever quatre points avant le mi-parcours : (1) déployer la stack MISP, Wazuh et DFIR-IRIS et rejouer les chasses ; (2) obtenir la validation des sources par l’encadrant ; (3) réaliser les captures des renseignements et ouvrir le dépôt GitHub avec tous les membres ; (4) passer le profil inédit de l’encadrant et recalibrer le scoring sur des items réels.", "E3F4EC")
+
+exec(compile(open(Path(__file__).with_name("report_part2.py"), encoding="utf-8").read(), "report_part2.py", "exec"), globals())
 
 pagebreak()
 HH(1, "Conclusion")
 P("À ce stade, le projet dispose d’un **cœur logiciel fonctionnel et testé** : un profil d’entreprise pilote un profil de menace, un score de priorisation et des hypothèses ATT&CK, avec cotation Amirauté, niveau TLP 2.0 et export STIX 2.1. Deux entreprises fictives de secteurs différents et un profil de test montrent que le comportement change sans modifier le code. Un défi Go/noGo réel est suivi de la source à l’hypothèse, et des journaux synthétiques permettent de rejouer les chasses HB-01 et HB-03.")
 P("Les limites sont assumées : la stack n’est pas encore déployée, aucune source n’est validée, le journal de collecte dark web est vide par choix de conformité, le jeu annoté est synthétique et la classe « surveillance » est mal discriminée, les résultats du classifieur hybride sont optimistes, et le LLM local n’a pas été évalué. Ces points structurent le plan jusqu’au mi-parcours : déploiement, validation des sources, collecte réelle encadrée, recalibrage du scoring sur données réelles, évaluation du LLM et détection d’anomalies, puis analyse selon le Diamond Model.")
+
+P("**Au mi-parcours** (état au 06/12/2026), trois points ont avancé. Un composant d’anomalies (Isolation Forest) retrouve toutes les attaques injectées mais avec des faux positifs ; il sert de signal complémentaire. Le LLM local (Mistral 7B) donne 70 à 80 % de réponses exploitables sur 20 renseignements par entreprise, avec un garde-fou qui rejette les techniques inventées ; la relecture humaine reste à faire. Wazuh 4.14.0 est déployé et la règle HB-01 a été testée avec wazuh-logtest : elle était masquée par une règle native, puis validée après réglage du seuil. Restent à faire : MISP, DFIR-IRIS, les agents Wazuh, la règle HB-03, la collecte dark web encadrée, le recalibrage sur des items réels et le profil inédit de l’encadrant.")
 
 pagebreak()
 HH(1, "Bibliographie & Webographie")
@@ -498,6 +514,10 @@ refs = [
  "[11] S. Caltagirone, A. Pendergast et C. Betz, « The Diamond Model of Intrusion Analysis », Center for Cyber Intelligence Analysis and Threat Research, 2013.",
  "[12] A. Q. Jiang et al., « Mistral 7B », arXiv:2310.06825, 2023.",
  "[13] N. Reimers et I. Gurevych, « Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks », in Proc. EMNLP-IJCNLP, 2019.",
+ "[14] F. T. Liu, K. M. Ting et Z.-H. Zhou, « Isolation Forest », in Proc. IEEE ICDM, 2008.",
+ "[15] Ollama, « Ollama : exécuter des modèles de langage en local ». [En ligne]. Disponible : https://ollama.com",
+ "[16] Wazuh Inc., « wazuh-docker : déploiement de Wazuh avec Docker ». [En ligne]. Disponible : https://github.com/wazuh/wazuh-docker",
+ "[17] Wazuh Inc., « Testing decoders and rules (wazuh-logtest) », documentation Wazuh. [En ligne]. Disponible : https://documentation.wazuh.com/current/user-manual/ruleset/testing.html",
 ]
 for r in refs:
     p = new_p("Normal"); p.paragraph_format.left_indent = Cm(1.0); p.paragraph_format.first_line_indent = Cm(-1.0); p.paragraph_format.space_after = Pt(4)
@@ -513,9 +533,9 @@ CODE(["threat-hunting-afrique/", "  config/        profils (profiles/), modules 
       "  scripts/       go_nogo_challenge.py, genericity_test.py, make_figures.py, build_report.py",
       "  data/          annotated/ (jeu synthétique), intel/ (3 renseignements), generated/ (journaux, résultats, STIX)",
       "  journals/      journal_collecte_darkweb.csv (vide), journal_validation.csv",
-      "  infra/         docker-compose.yml (non testé), soc/, collect/    tests/ (31 tests)"])
+      "  infra/         docker-compose.yml (non testé), soc/, collect/    tests/ (34 tests)"])
 HH(2, "Annexe B. Commandes de reproduction")
-CODE(["python -m pytest -q                                   # 31 tests",
+CODE(["python -m pytest -q                                   # 34 tests",
       "python scripts/genericity_test.py                     # test de généricité (3 profils)",
       "python scripts/go_nogo_challenge.py                   # défi Go/noGo, bundles STIX",
       "python -m thab.calibrate                              # calibrage et validation croisée",
@@ -524,7 +544,7 @@ CODE(["python -m pytest -q                                   # 31 tests",
       "python hunts/offline_eval.py data/generated/zellige --profile config/profiles/zellige_bank_ma.yaml"])
 HH(2, "Annexe C. Modèle de ligne du journal de collecte dark web")
 T(["Champ", "Exemple de saisie (à ne remplir qu’après validation)"],
-  [["horodatage", "2026-11-24T14:05:00+00:00"], ["membre", "[Nom du membre]"], ["objectif", "Observation passive d’un index public (Ahmia) pour le secteur bancaire"],
+  [["horodatage", "2026-11-24T14:05:00+00:00"], ["membre", "Prénom NOM"], ["objectif", "Observation passive d’un index public (Ahmia) pour le secteur bancaire"],
    ["sources_consultees", "SRC-009 (métadonnées uniquement)"], ["environnement", "VM Whonix Workstation, instantané propre"],
    ["validation_encadrant", "OK encadrant, date et référence du message"], ["constats", "Titres et métadonnées notés ; aucun téléchargement"], ["contenu_illicite_rencontre", "non"]],
   [4.4, 12.0], "Format d’une ligne du journal (exemple, non réel)", first_bold=True)
