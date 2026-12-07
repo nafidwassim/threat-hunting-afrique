@@ -1,23 +1,53 @@
 # Registre des sources. Une source non "validated" ne peut pas être collectée (garde-fou dans thab/sources.py).
 # validation_status : proposed -> validated_by_supervisor (date) ; la validation est donnée par l'encadrant.
+# pending_conditions : réserves de l'encadrant non encore levées ; tant que la liste n'est pas vide, la collecte reste bloquée.
+# Décision de l'encadrant du 2026-12-07 : SRC-001 à SRC-009 validées, avec les réserves ci-dessous.
 sources:
   - {id: SRC-001, name: "crt.sh (Certificate Transparency)", type: osint_surface, access: clearnet, collect: passive,
-     url: "https://crt.sh", reliability: B, validation_status: proposed, legal_note: "Données publiques, requêtes sur domaines des profils fictifs uniquement"}
+     url: "https://crt.sh", reliability: B, validation_status: "validated_by_supervisor (2026-12-07)", pending_conditions: [],
+     legal_note: "Données publiques, requêtes sur domaines des profils fictifs uniquement"}
   - {id: SRC-002, name: "Shodan InternetDB", type: osint_surface, access: clearnet, collect: passive,
-     url: "https://internetdb.shodan.io", reliability: B, validation_status: proposed, legal_note: "API gratuite sans clé, IP du laboratoire uniquement"}
+     url: "https://internetdb.shodan.io", reliability: B, validation_status: "validated_by_supervisor (2026-12-07)", pending_conditions: [],
+     legal_note: "API gratuite sans clé, IP du laboratoire uniquement"}
   - {id: SRC-003, name: "dnstwist (permutations de domaines)", type: osint_surface, access: local, collect: passive,
-     url: "https://github.com/elceef/dnstwist", reliability: B, validation_status: proposed, legal_note: "Génération locale ; résolution DNS limitée aux domaines de test"}
+     url: "https://github.com/elceef/dnstwist", reliability: B, validation_status: "validated_by_supervisor (2026-12-07)", pending_conditions: [],
+     legal_note: "Génération locale ; résolution DNS limitée aux domaines de test"}
   - {id: SRC-004, name: "INTERPOL - African Cyberthreat Assessment Report", type: cti_institutional, access: clearnet, collect: passive,
-     url: "https://www.interpol.int", reliability: A, validation_status: proposed, legal_note: "Rapport public, citation"}
+     url: "https://www.interpol.int", reliability: A, validation_status: "validated_by_supervisor (2026-12-07)", pending_conditions: [],
+     legal_note: "Rapport public, citation"}
   - {id: SRC-005, name: "CybelAngel - blog/flash reports", type: cti_vendor, access: clearnet, collect: passive,
-     url: "https://cybelangel.com", reliability: B, validation_status: proposed, legal_note: "Publication publique d'un éditeur"}
+     url: "https://cybelangel.com", reliability: B, validation_status: "validated_by_supervisor (2026-12-07)", pending_conditions: [],
+     legal_note: "Publication publique d'un éditeur"}
   - {id: SRC-006, name: "CERT/CSIRT nationaux (maCERT, CI-CERT, KE-CIRT/CC)", type: cti_institutional, access: clearnet, collect: passive,
-     url: "", reliability: A, validation_status: proposed, legal_note: "Bulletins publics"}
-  - {id: SRC-007, name: "Flux CTI ouverts (CISA KEV, abuse.ch URLhaus/ThreatFox, CERT-EU)", type: cti_open, access: clearnet, collect: passive,
-     url: "", reliability: B, validation_status: proposed, legal_note: "Flux publics sans abonnement"}
+     url: "https://www.ca.go.ke", reliability: A, validation_status: "validated_by_supervisor (2026-12-07)",
+     homepages: ["macert.gov.ma  # maCERT (Maroc) : domaine indiqué par la fiche Trusted Introducer ; page d'avis à confirmer",
+                 "https://anssi.gouv.ci/  # ANSSI Côte d'Ivoire, qui supervise CI-CERT ; page des bulletins à confirmer"],
+     feeds: ["https://www.ca.go.ke/sites/default/files/2026-07/Cyber%20Security%20Report%20Q4%202025-2026_1.pdf  # Kenya : rapport trimestriel de la Communications Authority (publication, pas un flux)"],
+     pending_conditions: ["Réserve de l'encadrant : URL exactes des bulletins maCERT et CI-CERT à renseigner (aucun flux officiel confirmé à ce jour)"],
+     legal_note: "Bulletins publics"}
+  - {id: SRC-007, name: "Flux CTI ouverts (CISA KEV, CERT-EU)", type: cti_open, access: clearnet, collect: passive,
+     url: "https://github.com/cisagov/kev-data", reliability: B, validation_status: "validated_by_supervisor (2026-12-07)",
+     feeds: ["https://github.com/cisagov/kev-data  # fichier known_exploited_vulnerabilities.json (miroir officiel de CISA KEV, licence CC0)",
+             "https://www.cisa.gov/known-exploited-vulnerabilities-catalog  # source canonique du catalogue KEV",
+             "https://cert.europa.eu/publications/security-advisories-rss  # RSS 2.0, avis de sécurité CERT-EU"],
+     pending_conditions: [], legal_note: "Flux publics sans abonnement. abuse.ch (URLhaus/ThreatFox) traité à part dans SRC-011 car il exige une clé"}
   - {id: SRC-008, name: "Canaux Telegram publics (liste à fixer)", type: telegram_public, access: clearnet, collect: passive,
-     url: "", reliability: F, validation_status: proposed, channels: [],
-     legal_note: "Aucun canal collecté tant que la liste n'est pas validée par l'encadrant ; aucun compte, aucune interaction"}
+     url: "", reliability: F, validation_status: "validated_by_supervisor (2026-12-07)", channels: [],
+     proposed_channels: [{name: "SOC Threat Hunting (@threathunting)", url: "https://t.me/s/threathunting", role: "veille générale threat hunting (liens d'articles et d'outils), pas de lien spécifique Afrique, posts non datés sur l'aperçu web", status: "à soumettre à l'encadrant"}],
+     pending_conditions: ["Réserve de l'encadrant : envoyer d'abord la liste des canaux (5 maximum) pour validation"],
+     rules: ["Canaux publics via t.me/s uniquement", "Aucun compte, aucune interaction, aucun téléchargement",
+             "Données personnelles masquées ; rien de brut sur GitHub ni dans le rapport"],
+     legal_note: "Aucun canal collecté tant que la liste n'est pas validée par l'encadrant"}
   - {id: SRC-009, name: "Ahmia (index public de services .onion)", type: darkweb_index, access: clearnet, collect: passive,
-     url: "https://ahmia.fi", reliability: F, validation_status: proposed,
-     legal_note: "Consultation des métadonnées uniquement ; accès .onion exclusivement depuis la VM Whonix, après validation préalable de l'encadrant"}
+     url: "https://ahmia.fi", reliability: F, validation_status: "validated_by_supervisor (2026-12-07)", pending_conditions: [],
+     rules: ["Métadonnées uniquement (clearnet)", "Aucun accès .onion depuis cette entrée : voir SRC-010"],
+     legal_note: "Consultation des métadonnées uniquement"}
+  - {id: SRC-010, name: "Services .onion (accès uniquement via la VM Whonix)", type: darkweb_onion, access: tor, collect: passive,
+     url: "", reliability: F, validation_status: "validated_by_supervisor (2026-12-07)",
+     pending_conditions: ["Avant chaque session : journal de collecte rempli et validé par l'encadrant"],
+     rules: ["Accès exclusivement depuis la VM Whonix", "Entrée séparée (access: tor), jamais collectée par le code du dépôt"],
+     legal_note: "Le code refuse toute collecte Tor : la session se fait à la main, selon le protocole du journal"}
+  - {id: SRC-011, name: "abuse.ch (URLhaus, ThreatFox)", type: cti_open, access: clearnet, collect: passive,
+     url: "https://urlhaus.abuse.ch/api/", reliability: B, validation_status: proposed,
+     pending_conditions: ["Non couverte par la décision du 2026-12-07 : exige une Auth-Key gratuite (compte abuse.ch) ; à soumettre à l'encadrant ; clé jamais versionnée"],
+     legal_note: "Usage équitable ; IOC de plus de 6 mois exclus depuis mai 2025"}

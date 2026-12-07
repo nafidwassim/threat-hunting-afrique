@@ -3,13 +3,13 @@ MP = "mi_parcours/"
 
 pagebreak()
 HH(1, "Suivi n°2 (mi-parcours) : vue d’ensemble")
-P("Les chapitres 10 à 15 rendent compte de ce qui a été fait entre le Go/noGo (état au 08/11/2026) et la séance de mi-parcours (état au 06/12/2026). Chaque chapitre explique le but, la méthode, le résultat, l’écart constaté et la correction apportée. Les captures d’écran proviennent des exécutions réelles sur le poste du chef de projet ; les journaux et les entreprises restent synthétiques et fictifs.")
+P("Les chapitres 10 à 15 rendent compte de ce qui a été fait entre le Go/noGo (état au 08/11/2026) et la séance de mi-parcours (état au 07/12/2026). Chaque chapitre explique le but, la méthode, le résultat, l’écart constaté et la correction apportée. Les captures d’écran proviennent des exécutions réelles sur le poste du chef de projet ; les journaux et les entreprises restent synthétiques et fictifs.")
 T(["Composant", "Ce qui a été fait", "Preuve", "Statut"],
   [["Détection d’anomalies", "Isolation Forest sur les connexions VPN ; première version en échec, corrigée", "Chapitre 11 ; VAL-011, VAL-012", "Réalisé (données synthétiques)"],
    ["LLM local", "Ollama + Mistral 7B ; 20 renseignements évalués par entreprise ; banc corrigé pour distinguer timeout et sortie invalide", "Chapitre 12 ; VAL-016, VAL-017", "Réalisé ; relecture humaine à faire"],
    ["Wazuh", "Wazuh 4.14.0 déployé (Docker, nœud unique) ; règle HB-01 testée avec wazuh-logtest", "Chapitre 13 ; VAL-014, VAL-015", "Réalisé, sans agent ni journaux réels"],
    ["Démonstration", "Script de bout en bout : renseignement, score, hypothèse ATT&CK, chasse, anomalie", "Chapitre 14", "Réalisé"],
-   ["Qualité et dépôt", "34 tests automatisés ; dépôt GitHub public ; journal de validation à 17 entrées", "Chapitre 15", "Réalisé"],
+   ["Qualité et dépôt", "35 tests automatisés (34 à la capture du 05/12) ; dépôt GitHub public ; journal de validation à 18 entrées", "Chapitre 15", "Réalisé"],
    ["Non réalisé", "MISP, DFIR-IRIS, agents Wazuh, règle HB-03 dans Wazuh, collecte dark web, relecture humaine du LLM, recalibrage sur items réels, profil inédit de l’encadrant", "Chapitre 15, section « Écarts et suite »", "À faire"]],
   [3.0, 6.6, 3.8, 3.0], "Synthèse du suivi n°2", size=8)
 
@@ -120,19 +120,28 @@ CALLOUT("**Défaut connu.** Dans l’hypothèse d’INTEL-003, la phrase génér
 pagebreak()
 HH(1, "Qualité, dépôt et suivi")
 HH(2, "Tests automatisés")
-P("Le dépôt contient 34 tests automatisés (`pytest`) couvrant le scoring, l’Amirauté et le TLP, les profils, les collecteurs, les générateurs, les chasses hors ligne, le garde-fou du LLM, le modèle d’anomalies et le banc d’évaluation du LLM. Tous passent.")
-FIGURE(MP + "pytest.png", "Exécution de pytest : 34 tests réussis", 14.0)
+P("Le dépôt contenait 34 tests automatisés à la date de la capture (05/12/2026) et en compte 35 depuis la mise à jour du registre des sources (07/12/2026) (`pytest`) couvrant le scoring, l’Amirauté et le TLP, les profils, les collecteurs, les générateurs, les chasses hors ligne, le garde-fou du LLM, le modèle d’anomalies et le banc d’évaluation du LLM. Tous passent.")
+FIGURE(MP + "pytest.png", "Exécution de pytest le 05/12/2026 : 34 tests réussis (35 depuis le 07/12)", 14.0)
 HH(2, "Dépôt GitHub")
 P("Tout le code, les profils, les règles, les journaux et les rapports sont versionnés dans le dépôt public https://github.com/nafidwassim/threat-hunting-afrique (licence MIT, guide de contribution, `.gitignore` excluant données réelles et secrets). Le travail a été mené en séances collectives sur le poste du chef de projet ; les validations passent donc par un seul compte GitHub à ce jour. Chaque membre peut ajouter ses propres contributions sous son nom, conformément au règlement.")
 FIGURE(MP + "github.png", "Dépôt GitHub du projet (état au 05/12/2026)", 14.5)
 HH(2, "Journal de validation : entrées de la période")
 T(["ID", "Artefact", "Résultat observé", "Écart", "Correction"],
   [[r["id"], r["artefact"], r["resultat_observe"], r["ecart"], r["correction"]] for r in val_rows[10:]],
-  [1.2, 3.0, 4.0, 4.2, 4.0], "Journal de validation, entrées VAL-011 à VAL-017 (fichier complet journals/journal_validation.csv)", size=7)
+  [1.2, 3.0, 4.0, 4.2, 4.0], "Journal de validation, entrées VAL-011 à VAL-018 (fichier complet journals/journal_validation.csv)", size=7)
+HH(2, "Décision de l’encadrant sur les sources (07/12/2026)")
+P("L’encadrant a validé le registre des sources et le garde-fou, pour SRC-001 à SRC-009, avec trois réserves. Le registre `config/sources.yaml` et le code `thab/sources.py` appliquent cette décision : une source dont les réserves ne sont pas levées reste bloquée à la collecte, et l’accès Tor est toujours refusé par le code (VAL-018).")
+T(["Source", "Décision", "Réserve de l’encadrant", "Suite donnée"],
+  [["SRC-001 à 005 (crt.sh, InternetDB, dnstwist, INTERPOL, CybelAngel)", "Validées", "Aucune", "Utilisables"],
+   ["SRC-006 (CERT nationaux)", "Validée avec réserve", "Renseigner les URL exactes des flux", "Rapport trimestriel du régulateur kényan renseigné ; URL officielles de maCERT et CI-CERT à confirmer : source bloquée tant que ce n’est pas fait"],
+   ["SRC-007 (flux CTI ouverts)", "Validée avec réserve", "Renseigner les URL exactes des flux", "CISA KEV (dépôt kev-data, catalogue officiel) et RSS CERT-EU renseignés : utilisables. abuse.ch exige une clé gratuite : isolé dans SRC-011, non couvert par la décision, à soumettre à l’encadrant"],
+   ["SRC-008 (Telegram)", "Validée avec réserve", "Liste de 5 canaux maximum à valider d’abord ; canaux publics via t.me/s, sans compte, sans interaction ni téléchargement ; données personnelles masquées ; rien de brut sur GitHub ni dans le rapport", "Aucun canal collecté ; liste à envoyer ; le code reste bloqué"],
+   ["SRC-009 (Ahmia)", "Validée", "Métadonnées seulement ; le .onion passe uniquement par Whonix, avec une entrée séparée (access: tor) et le journal rempli avant chaque session", "Entrée SRC-010 créée (access: tor), toujours refusée par le code ; sessions manuelles dans Whonix avec le journal de collecte"]],
+  [3.6, 2.4, 5.2, 5.2], "Décision de l’encadrant sur le registre des sources (07/12/2026)", size=7)
 HH(2, "Écarts et suite")
 T(["Condition du GO conditionnel", "État au mi-parcours"],
   [["Déployer la stack MISP, Wazuh et DFIR-IRIS et rejouer les chasses", "Partiel : Wazuh déployé, HB-01 testée avec wazuh-logtest ; MISP, DFIR-IRIS, agents et HB-03 restent à faire"],
-   ["Faire valider les sources par l’encadrant", "Accord de l’encadrant obtenu sur la démarche ; le registre `config/sources.yaml` garde le statut « proposed » tant que la validation n’y est pas consignée, et le code bloque toute source non validée ; aucune collecte dark web lancée, journal vide"],
+   ["Faire valider les sources par l’encadrant", "Obtenu le 07/12/2026 : SRC-001 à 009 validées avec réserves (tableau ci-dessous) ; registre et code mis à jour (VAL-018) ; aucune collecte dark web lancée, journal de collecte vide"],
    ["Captures des renseignements et dépôt GitHub", "Dépôt GitHub ouvert et public ; captures d’exécution réalisées ; captures (archive et empreinte SHA-256) des trois renseignements à faire"],
    ["Profil inédit de l’encadrant et recalibrage sur items réels", "Non fait : profil inédit non encore reçu ; scoring non recalibré sur des items réels"]],
   [6.2, 10.2], "Conditions du GO conditionnel : état au mi-parcours", size=8, first_bold=True)
@@ -140,7 +149,8 @@ HH(2, "Prochaines étapes jusqu’à la soutenance")
 T(["Action", "Livrable attendu"],
   [["Connecter des agents Wazuh, tester HB-03, mesurer les faux positifs", "Rapport de chasse avec métriques sur trafic normal et attaques rejouées"],
    ["Déployer MISP, importer les bundles STIX, déployer DFIR-IRIS", "Capture d’import STIX, cas ouvert dans DFIR-IRIS"],
-   ["Collecte journalisée dès que la validation de chaque source est consignée au registre", "Journal de collecte dark web renseigné et validé par l’encadrant"],
+   ["Envoyer à l’encadrant la liste Telegram (5 canaux maximum), les URL maCERT et CI-CERT et la question sur abuse.ch (clé gratuite)", "Réserves de l’encadrant levées ou refusées par écrit"],
+   ["Collecte journalisée une fois les réserves levées, avec le journal rempli avant chaque session", "Journal de collecte dark web renseigné et validé par l’encadrant"],
    ["Refaire l’évaluation du LLM avec le banc corrigé et relecture humaine par deux personnes", "Taux de pertinence et accord entre relecteurs"],
    ["Recalibrer le scoring sur des items réels, double annotation", "Nouvelles métriques et seuils justifiés"],
    ["Passer le profil inédit de l’encadrant", "Résultat du test de généricité"],

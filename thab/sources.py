@@ -24,6 +24,9 @@ def require_validated(source_id: str, registry: dict[str, dict] | None = None) -
         raise SourceNotValidated(
             f"{source_id} ({s['name']}) n'est pas validée (statut : {s.get('validation_status')}). "
             "Collecte interdite tant que l'encadrant n'a pas validé la source.")
+    if s.get("pending_conditions"):
+        raise SourceNotValidated(
+            f"{source_id} ({s['name']}) : réserves de l'encadrant non levées : " + " ; ".join(s["pending_conditions"]))
     if s.get("access") == "tor":
         raise SourceNotValidated("Accès Tor interdit hors VM Whonix : utiliser le protocole du journal de collecte.")
     return s

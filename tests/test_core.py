@@ -175,15 +175,28 @@ def test_real_collect_journal_has_no_fabricated_sessions():
         assert all(r["validation_encadrant"].strip() for r in rows), "toute ligne doit porter la validation de l'encadrant"
 
 
-def test_sources_not_validated_are_blocked():
+def test_sources_follow_supervisor_decision():
     reg = sources.load()
-    assert all(s["validation_status"] != "validated" for s in reg.values()), "aucune source ne doit être marquée validée sans l'encadrant"
+    # décision de l'encadrant du 2026-12-07 : SRC-001 à 005, 007 et 009 sont utilisables sans réserve
+    for ok in ("SRC-001", "SRC-002", "SRC-003", "SRC-004", "SRC-005", "SRC-007", "SRC-009"):
+        assert sources.require_validated(ok, reg)["id"] == ok
+    # validées avec réserves non levées -> bloquées (URL maCERT/CI-CERT, liste Telegram, journal avant session Tor)
+    for blocked in ("SRC-006", "SRC-008", "SRC-010"):
+        with pytest.raises(sources.SourceNotValidated):
+            sources.require_validated(blocked, reg)
+    # SRC-011 (abuse.ch, clé requise) n'est pas couverte par la décision ; source inconnue refusée
+    assert reg["SRC-011"]["validation_status"] == "proposed"
     with pytest.raises(sources.SourceNotValidated):
-        sources.require_validated("SRC-001", reg)
+        sources.require_validated("SRC-011", reg)
     with pytest.raises(sources.SourceNotValidated):
         sources.require_validated("SRC-999", reg)
     ok = {"X": {"name": "x", "validation_status": "validated_by_supervisor (2026-11-10)", "access": "clearnet"}}
     assert sources.require_validated("X", ok)["name"] == "x"
+
+
+def test_telegram_has_no_channels_until_validated():
+    s = sources.load()["SRC-008"]
+    assert s["channels"] == [] and s["pending_conditions"], "aucun canal tant que l'encadrant n'a pas validé la liste (5 max)"
 
 
 def test_tor_access_always_refused_in_collectors():
