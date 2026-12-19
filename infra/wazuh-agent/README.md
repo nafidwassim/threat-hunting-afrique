@@ -1,8 +1,20 @@
 # Agent Wazuh : moncef-linux01
 
-> **Statut :** procédure préparée, pas encore exécutée. Après le test, ne garder que les commandes réellement utilisées et ajouter les captures.
+> **Statut : validé le 2026-12-19.** L'agent `moncef-linux01` (v4.14.0, Ubuntu en WSL) est **Active** sur le manager de Wassim et les alertes de la règle 100100 apparaissent dans le tableau de bord.
 
-**But :** une machine qui envoie des journaux d'attaque (rejoués) à Wazuh, pour déclencher la règle 100100 pour de vrai.
+**But :** une machine qui envoie des journaux d'attaque (rejoués) à Wazuh, pour déclencher la règle 100100 (`hunts/wazuh/hb01_password_spraying.rule.xml`) pour de vrai, et pas seulement dans `wazuh-logtest`.
+
+## Résultat
+
+**Capture 1 : agent Active** (tableau de bord de Wassim, page Endpoints)
+
+![Agent moncef-linux01 Active](../../docs/figures/agent_wazuh/capture1_agent_active.png)
+
+**Capture 2 : alertes de la règle 100100** (Threat Hunting, agent `moncef-linux01`, groupe `hb01`)
+
+![Alertes 100100 dans le tableau de bord](../../docs/figures/agent_wazuh/capture2_alerte_100100.png)
+
+Le tableau de bord compte 5 alertes sur 24 h. Le test `wazuh-logtest` de VAL-015 en prévoit 2 par rejeu des 12 lignes : l'écart est noté dans `journals/journal_validation.csv` (VAL-019).
 
 ## 0. Préparation
 
@@ -20,113 +32,74 @@ Manager déployé avec `wazuh-docker` (voir `infra/soc/README.md`). Commandes à
    docker compose exec wazuh.manager chown wazuh:wazuh /var/ossec/etc/rules/hb01_password_spraying.rule.xml
    docker compose restart wazuh.manager
    ```
-3. Vérifier que les mots de passe par défaut de Wazuh ont été changés, puis, sur login.tailscale.com, page **Machines** : « ... » à droite du PC qui héberge le manager, puis **Share**, saisir l'e-mail de Moncef et envoyer.
+3. Partager le PC du manager avec Moncef sur login.tailscale.com (page **Machines**, « ... » puis **Share**). Le manager doit écouter sur les ports 1514 et 1515 et le pare-feu Windows doit les autoriser.
 
 ### Moncef (agent)
 
-1. Installer Tailscale sous Windows seulement, pas dans WSL (tailscale.com/download), et se connecter avec son propre compte.
-2. Accepter le partage reçu par e-mail.
-3. Depuis Windows : `ping ADRESSE_MANAGER` (adresse Tailscale donnée par Wassim), puis lui envoyer le résultat.
+1. Installer Tailscale **sous Windows seulement**, pas dans WSL (tailscale.com/download), se connecter avec son propre compte et accepter le partage reçu par e-mail.
+2. Installer Ubuntu dans WSL (Microsoft Store, ou `wsl --install -d Ubuntu` dans PowerShell). systemd doit être actif : si ce n'est pas le cas, ajouter `[boot]` puis `systemd=true` dans `/etc/wsl.conf`, lancer `wsl --shutdown` dans PowerShell, puis rouvrir Ubuntu.
+3. Depuis PowerShell, vérifier le réseau avec l'adresse Tailscale donnée par Wassim :
+   ```powershell
+   ping ADRESSE_MANAGER
+   Test-NetConnection ADRESSE_MANAGER -Port 1514
+   Test-NetConnection ADRESSE_MANAGER -Port 1515
+   ```
+   Les deux derniers tests doivent afficher `TcpTestSucceeded : True` avant de continuer.
 
-## Version rapide (scripts)
+## Commandes exécutées (dans Ubuntu)
 
-Deux scripts regroupent les étapes 2 à 7 ci-dessous. L'adresse du manager est passée en argument et n'est jamais écrite dans le dépôt. Dans Ubuntu :
+L'adresse du manager est passée en argument et n'est jamais écrite dans le dépôt, qui est public.
 
 ```bash
 git clone https://github.com/nafidwassim/threat-hunting-afrique && cd threat-hunting-afrique
-git checkout moncef/wazuh-agent   # seulement tant que la branche n'est pas fusionnée
-bash infra/wazuh-agent/install-agent.sh ADRESSE_MANAGER   # ports, téléchargement vérifié, installation, démarrage
+bash infra/wazuh-agent/install-agent.sh ADRESSE_MANAGER    # installe l'agent et le démarre
 # Wassim : capture 1 (agent Active)
-bash infra/wazuh-agent/replay-attack.sh                   # rejoue les 12 lignes
+bash infra/wazuh-agent/replay-attack.sh                    # rejoue les 12 lignes d'attaque
 # Wassim : capture 2 (alerte 100100)
 ```
 
-Statut : la modification de `ossec.conf` (une seule fois, sauvegarde `.bak`) et le rejeu (fins de ligne Windows, IP exacte) ont été testés hors ligne. L'installation elle-même reste à valider sur la machine ; si un script s'arrête, il indique pourquoi.
+Pendant le test, les deux scripts ont été copiés depuis Windows (`/mnt/c/...`) vers le dossier personnel d'Ubuntu, car la branche n'était pas encore fusionnée. Une fois fusionnée, ils se lancent depuis le dépôt comme ci-dessus.
 
-## 1. Ouvrir Ubuntu dans WSL
+### Ce que fait `install-agent.sh`
 
-```powershell
-wsl -d Ubuntu
-# s'il manque :
-wsl --install -d Ubuntu
-```
-
-## 2. Tester les ports du manager (depuis Ubuntu)
+Dans l'ordre, et il s'arrête avec un message clair au premier problème :
 
 ```bash
-MANAGER=ADRESSE_MANAGER   # à remplacer par l'adresse donnée par Wassim
-nc -zv "$MANAGER" 1514
-nc -zv "$MANAGER" 1515
-```
-
-Les deux tests doivent réussir avant de continuer.
-
-## 3. Télécharger et vérifier l'agent
-
-```bash
+sudo apt-get install -y curl git netcat-openbsd lsb-release adduser procps         # outils
+nc -z -w 5 ADRESSE_MANAGER 1514 ; nc -z -w 5 ADRESSE_MANAGER 1515                  # ports du manager
 curl -O https://packages.wazuh.com/4.x/apt/pool/main/w/wazuh-agent/wazuh-agent_4.14.0-1_amd64.deb
 curl -O https://packages.wazuh.com/4.x/checksums/wazuh/4.14.0/wazuh-agent_4.14.0-1_amd64.deb.sha512
-sha512sum -c wazuh-agent_4.14.0-1_amd64.deb.sha512
-```
-
-## 4. Installer
-
-```bash
-sudo apt-get update && sudo apt-get install -y lsb-release adduser procps
-sudo WAZUH_MANAGER="$MANAGER" WAZUH_AGENT_NAME="moncef-linux01" dpkg -i wazuh-agent_4.14.0-1_amd64.deb
-```
-
-## 5. Démarrer
-
-```bash
+# comparaison de la somme SHA-512 : le script s'arrête si elle ne correspond pas
+sudo env WAZUH_MANAGER=ADRESSE_MANAGER WAZUH_AGENT_NAME=moncef-linux01 dpkg -i wazuh-agent_4.14.0-1_amd64.deb
 sudo systemctl daemon-reload && sudo systemctl enable --now wazuh-agent
-```
-
-Si systemd n'est pas actif : ajouter les deux lignes `[boot]` et `systemd=true` à `/etc/wsl.conf`, lancer `wsl --shutdown` dans PowerShell, puis rouvrir Ubuntu.
-
-**Wassim :** vérifier que l'agent est **Active** (`docker compose exec wazuh.manager /var/ossec/bin/agent_control -l` ou page Agents). **Capture 1.**
-
-## 6. Surveiller un fichier de test
-
-À exécuter une seule fois :
-
-```bash
-sudo touch /var/log/auth_test.log
-sudo tee -a /var/ossec/etc/ossec.conf >/dev/null <<'EOF'
-<ossec_config>
-  <localfile>
-    <log_format>syslog</log_format>
-    <location>/var/log/auth_test.log</location>
-  </localfile>
-</ossec_config>
-EOF
+# ajout, une seule fois, d'un bloc <localfile> pour /var/log/auth_test.log dans /var/ossec/etc/ossec.conf
+# (sauvegarde ossec.conf.bak)
 sudo systemctl restart wazuh-agent
 ```
 
-## 7. Rejouer l'attaque
+### Ce que fait `replay-attack.sh`
 
-Depuis la racine du dépôt (s'il est sous Windows, s'y rendre d'abord avec `cd /mnt/c/...`) :
+Il copie, une ligne par seconde, les 12 premières lignes de l'IP `198.51.100.23` du journal synthétique dans `/var/log/auth_test.log`, que l'agent surveille :
 
 ```bash
-git pull
-sudo -v
 grep "198.51.100.23" data/generated/zellige/auth.log | head -12 | tr -d '\r' | while IFS= read -r l; do echo "$l" | sudo tee -a /var/log/auth_test.log >/dev/null; sleep 1; done
 ```
 
-La règle 100100 doit se déclencher à la 6e ligne (test `wazuh-logtest` noté dans l'en-tête de la règle). À partir de la 8e, la règle native 5712 passe avant elle : c'est attendu.
+L'en-tête de la règle indique que 100100 se déclenche à la 6e ligne et que, à partir de la 8e, la règle native 5712 passe avant elle : c'est attendu.
 
-## 8. Vérifier l'alerte
+## Problèmes rencontrés
 
-**Wassim :** dans le tableau de bord, filtrer sur `rule.id: 100100`. **Capture 2.**
+- **Ports 1514 et 1515 injoignables** au premier essai alors que le ping Tailscale passait : le script s'est arrêté au contrôle des ports, sans rien installer. Corrigé avec Wassim, puis l'installation a été relancée.
+- **`ossec.conf` illisible sans `sudo`** : la première version du script lisait ce fichier (réservé à root) avec un `grep` simple et s'arrêtait après l'installation (`Permission denied`). Corrigé dans le script, qui peut être relancé sans danger : l'agent déjà installé n'est pas réinstallé et le bloc `<localfile>` n'est ajouté qu'une fois.
 
 ## Si l'agent reste « Disconnected »
 
 - Vérifier l'adresse du manager : `sudo grep -A3 "<server>" /var/ossec/etc/ossec.conf`
-- Vérifier le pare-feu Windows de Wassim (ports 1514 et 1515). Si le manager tourne dans WSL, rediriger ces ports depuis Windows.
+- Vérifier que les ports 1514 et 1515 répondent (`Test-NetConnection` ci-dessus) et le pare-feu Windows de Wassim. Si le manager tourne dans WSL, rediriger ces ports depuis Windows.
 - Envoyer à Wassim le résultat de : `sudo tail -30 /var/ossec/logs/ossec.log`
 
 ## Livrables
 
-- [ ] Capture 1 : agent Active
-- [ ] Capture 2 : alerte 100100
-- [ ] Ce fichier : `infra/wazuh-agent/README.md`
+- [x] Capture 1 : agent Active (`docs/figures/agent_wazuh/capture1_agent_active.png`)
+- [x] Capture 2 : alerte 100100 (`docs/figures/agent_wazuh/capture2_alerte_100100.png`)
+- [x] Ce fichier : `infra/wazuh-agent/README.md`
