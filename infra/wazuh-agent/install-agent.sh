@@ -63,12 +63,13 @@ start_agent() {
 # Ajoute le bloc <localfile> avant la dernière balise </ossec_config>, une seule fois.
 add_localfile() {
   $SUDO touch "$AUTH_TEST_LOG"
-  if grep -qF "<location>$AUTH_TEST_LOG</location>" "$OSSEC_CONF"; then
+  # ossec.conf n'est lisible que par root : lire avec sudo
+  if $SUDO grep -qF "<location>$AUTH_TEST_LOG</location>" "$OSSEC_CONF"; then
     info "$AUTH_TEST_LOG est déjà surveillé"
     return 0
   fi
   local last
-  last="$(grep -n '</ossec_config>' "$OSSEC_CONF" | tail -1 | cut -d: -f1)"
+  last="$($SUDO grep -n '</ossec_config>' "$OSSEC_CONF" | tail -1 | cut -d: -f1)"
   [ -n "$last" ] || die "Balise </ossec_config> introuvable dans $OSSEC_CONF"
   $SUDO cp -a "$OSSEC_CONF" "$OSSEC_CONF.bak"
   $SUDO sed -i "${last}i\\
