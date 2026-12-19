@@ -28,6 +28,21 @@ Manager déployé avec `wazuh-docker` (voir `infra/soc/README.md`). Commandes à
 2. Accepter le partage reçu par e-mail.
 3. Depuis Windows : `ping ADRESSE_MANAGER` (adresse Tailscale donnée par Wassim), puis lui envoyer le résultat.
 
+## Version rapide (scripts)
+
+Deux scripts regroupent les étapes 2 à 7 ci-dessous. L'adresse du manager est passée en argument et n'est jamais écrite dans le dépôt. Dans Ubuntu :
+
+```bash
+git clone https://github.com/nafidwassim/threat-hunting-afrique && cd threat-hunting-afrique
+git checkout moncef/wazuh-agent   # seulement tant que la branche n'est pas fusionnée
+bash infra/wazuh-agent/install-agent.sh ADRESSE_MANAGER   # ports, téléchargement vérifié, installation, démarrage
+# Wassim : capture 1 (agent Active)
+bash infra/wazuh-agent/replay-attack.sh                   # rejoue les 12 lignes
+# Wassim : capture 2 (alerte 100100)
+```
+
+Statut : la modification de `ossec.conf` (une seule fois, sauvegarde `.bak`) et le rejeu (fins de ligne Windows, IP exacte) ont été testés hors ligne. L'installation elle-même reste à valider sur la machine ; si un script s'arrête, il indique pourquoi.
+
 ## 1. Ouvrir Ubuntu dans WSL
 
 ```powershell
