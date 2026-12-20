@@ -1,7 +1,9 @@
 """Démonstration de bout en bout (mi-parcours), rejouable hors ligne et sans Wazuh.
 Chaîne : renseignement -> catégorie -> score par entreprise -> hypothèse ATT&CK (règles) -> chasse sur les logs
 synthétiques -> signal d'anomalie. Option --llm : ajoute une hypothèse du LLM local (Ollama) si disponible.
-Usage : python scripts/demo_mi_parcours.py [--llm]"""
+Usage : python scripts/demo_mi_parcours.py [--llm] [--profiles id1,id2]
+(--profiles : identifiants de config/profiles/<id>.yaml ; par défaut zellige_bank_ma et harmattan_telecom_ci ;
+ pour un profil inédit, déposer son YAML dans config/profiles/ puis le nommer ici)"""
 import argparse
 import json
 import sys
@@ -28,7 +30,10 @@ def title(t):
     print("\n" + "=" * 78 + f"\n{t}\n" + "=" * 78)
 
 
-def main(use_llm: bool):
+def main(use_llm: bool, companies=None):
+    global COMPANIES
+    if companies:
+        COMPANIES = companies
     items = json.loads((ROOT / "data/intel/go_nogo_items.json").read_text(encoding="utf-8"))
     cfg, model = load_config(), classify.train()
     corpus = [r["title"] + ". " + r["text"] for r in classify.load_dataset()] + [i["text"] for i in items]
@@ -65,10 +70,13 @@ def main(use_llm: bool):
             top = max(zip(m.score(te), te), key=lambda x: x[0])
             print(f"  Isolation Forest : événement le plus atypique -> {top[1]['user']} depuis {top[1]['country']} à {top[1]['ts']:%d/%m %H:%M}")
     title("STATUT HONNÊTE")
-    print("Données 100 % synthétiques ; Wazuh/MISP non déployés (règles écrites, non testées) ; hypothèses = CANDIDATES à valider.")
+    print("Données 100 % synthétiques ; Wazuh 4.14.0 : règle 100100 déclenchée par un agent réel, règle HB-03 testée avec wazuh-logtest ; "
+          "MISP et DFIR-IRIS déployés, cas IRIS créé avec une alerte fictive (alerte réelle en cours) ; hypothèses = CANDIDATES à valider.")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--llm", action="store_true")
-    main(ap.parse_args().llm)
+    ap.add_argument("--profiles", default="", help="ids de profils séparés par des virgules")
+    a = ap.parse_args()
+    main(a.llm, [x.strip() for x in a.profiles.split(",") if x.strip()] or None)
