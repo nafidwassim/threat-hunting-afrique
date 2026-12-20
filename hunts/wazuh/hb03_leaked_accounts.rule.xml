@@ -1,15 +1,25 @@
 <!--
-  HB-03 - Compte présent dans la liste d'identifiants exposés (fuite SIMULÉE) qui se connecte avec succès.
+  HB-03 - Compte présent dans la liste d'identifiants exposés (fuite SIMULÉE) qui se connecte avec succès
+  depuis une adresse EXTERNE au réseau interne (10.20.0.0/16 dans les données synthétiques Zellige).
   1) Copier data/generated/<profil>/leaked_accounts.cdb dans /var/ossec/etc/lists/leaked_accounts
-  2) Déclarer <list>etc/lists/leaked_accounts</list> dans <ruleset> de ossec.conf, puis recompiler la liste (ossec-makelists / redémarrage du manager).
+  2) Déclarer <list>etc/lists/leaked_accounts</list> dans <ruleset> de ossec.conf, puis redémarrer le manager
+     (wazuh-control restart ; la liste est compilée au démarrage).
   3) Tester avec /var/ossec/bin/wazuh-logtest AVANT mise en production.
-  STATUT : brouillon rédigé hors laboratoire, NON testé (aucun manager Wazuh dans l'environnement de rédaction).
+  Syntaxe validée par bissection avec wazuh-logtest 4.14.0 le 2026-12-20 : dans <list>, le champ s'appelle "user"
+  (et non "dstuser") ; la négation d'une plage s'écrit negate="yes" (et non un "!" devant l'adresse).
+  Pourquoi le filtre sur l'IP source : dans les données synthétiques, 11 connexions réussies de comptes de la liste
+  existent, toutes depuis le réseau interne, aucune étiquetée comme attaque (la liste contient aussi des employés légitimes).
+  Sans filtre, la règle produirait 11 alertes bénignes. La connexion réussie de l'attaque (awa.diallo depuis 198.51.100.23)
+  n'est PAS dans la liste : HB-03 ne la détecte pas, c'est le rôle de HB-01 (rafale d'échecs).
+  Adapter la plage 10.20.0.0/16 au profil de l'entreprise.
+  STATUT : v3 testée avec wazuh-logtest 4.14.0 le 2026-12-20 (3 lignes : 1 déclenchement attendu, 2 non-déclenchements attendus). Non testée avec un agent.
 -->
 <group name="local,threat_hunting,hb03,">
   <rule id="100300" level="10">
     <if_sid>5715</if_sid>   <!-- sshd : authentification réussie -->
-    <list field="dstuser" lookup="match_key">etc/lists/leaked_accounts</list>
-    <description>HB-03 : connexion réussie d'un compte présent dans une fuite d'identifiants (liste MISP/CDB)</description>
+    <srcip negate="yes">10.20.0.0/16</srcip>
+    <list field="user" lookup="match_key">etc/lists/leaked_accounts</list>
+    <description>HB-03 : connexion réussie, depuis une IP externe, d'un compte présent dans une fuite d'identifiants (liste CDB)</description>
     <mitre><id>T1078</id></mitre>
   </rule>
 </group>
