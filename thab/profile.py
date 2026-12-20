@@ -27,8 +27,51 @@ def _load_yaml(path: Path) -> dict:
         return yaml.safe_load(f) or {}
 
 
-def load_profile(path: str | Path) -> dict:
+def _slug(s: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", _norm(s)).strip("-") or "entreprise"
+
+
+def complete_profile(p: dict) -> dict:
+    """Mode tolérant (profil inédit fourni le jour J) : complète les champs absents par des valeurs par défaut
+    déclarées dans p["_defaults"]. Seul `name` reste obligatoire. Ces valeurs sont des hypothèses, pas des faits."""
+    if not p.get("name"):
+        raise ValueError("Profil invalide : le champ name est obligatoire même en mode tolérant")
+    d = []
+    p.setdefault("assets", {})
+    if not isinstance(p["assets"], dict):
+        p["assets"] = {}
+    for k, v in (("id", _slug(p["name"])), ("sector", "inconnu"), ("country", "XX")):
+        if not p.get(k):
+            p[k] = v
+            d.append(f"{k} = {v!r}")
+    if not p.get("technologies"):
+        p["technologies"] = []
+        d.append("technologies = [] (aucune corrélation par technologie)")
+    dom = [x for x in p["assets"].get("domains") or [] if re.fullmatch(r"[a-z0-9.-]+\.[a-z]{2,}", str(x).lower())]
+    if not dom:
+        dom = [f"{_slug(p['name'])}.example"]
+        d.append(f"assets.domains = {dom} (domaine fictif réservé)")
+    p["assets"]["domains"] = dom
+    if not p["assets"].get("brands"):
+        p["assets"]["brands"] = [p["name"]]
+        d.append(f"assets.brands = {[p['name']]}")
+    sim = {"timezone_offset": "+00:00", "employees": 30, "work_hours": [8, 18],
+           "hosts": ["srv-web01", "srv-vpn01", "srv-app01", "srv-dc01"], "internal_net": "10.50.0.0/16",
+           "usual_countries": [p["country"]]}
+    given = p.get("simulation") or {}
+    for k, v in sim.items():
+        if k not in given:
+            given[k] = v
+            d.append(f"simulation.{k} = {v!r}")
+    p["simulation"] = given
+    p["_defaults"] = d
+    return p
+
+
+def load_profile(path: str | Path, lenient: bool = False) -> dict:
     p = _load_yaml(Path(path))
+    if lenient:
+        return complete_profile(p)
     missing = [k for k in REQUIRED if k not in p]
     if missing:
         raise ValueError(f"Profil invalide, champs manquants : {missing}")

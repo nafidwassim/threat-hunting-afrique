@@ -237,3 +237,20 @@ def test_hybrid_classifier_basic_cases():
     assert classify.predict_hybrid("Un rançongiciel a chiffré les serveurs") == "ransomware"
     assert classify.predict_hybrid("Recette de tajine aux légumes") == "hors_sujet"
     assert classify.predict_hybrid("SIM swap fraud on mobile money wallets") == "mobile_money_fraud"
+
+
+def test_profile_lenient_mode_completes_missing_fields(tmp_path):
+    """Profil inédit minimal : seul `name` est obligatoire ; les valeurs par défaut sont déclarées, et le mode strict reste strict."""
+    f = tmp_path / "min.yaml"
+    f.write_text("name: Entreprise Inconnue\ncountry: NG\n", encoding="utf-8")
+    with pytest.raises(ValueError):
+        load_profile(f)
+    p = load_profile(f, lenient=True)
+    assert p["sector"] == "inconnu" and p["assets"]["domains"] == ["entreprise-inconnue.example"]
+    assert p["simulation"]["usual_countries"] == ["NG"] and p["_defaults"]
+    tp = build_threat_profile(p)
+    assert tp["sector_module"] == "_generic" and tp["warnings"]
+    g = tmp_path / "noname.yaml"
+    g.write_text("country: NG\n", encoding="utf-8")
+    with pytest.raises(ValueError):
+        load_profile(g, lenient=True)

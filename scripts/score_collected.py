@@ -30,7 +30,7 @@ def main():
         it["category"] = classify.predict_hybrid(it["title"] + ". " + it["text"], model)
     print(f"{len(items)} renseignements ; catégories : {dict(Counter(i['category'] for i in items))}")
     for pid in [p.strip() for p in a.profiles.split(",") if p.strip()]:
-        prof = load_profile(ROOT / f"config/profiles/{pid}.yaml")
+        prof = load_profile(ROOT / f"config/profiles/{pid}.yaml", lenient=True)
         sc = Scorer(prof, build_threat_profile(prof), cfg, corpus)
         res = sorted(((sc.score(i, date.today()), i) for i in items), key=lambda x: -x[0]["score"])
         c = Counter(r["action"] for r, _ in res)
