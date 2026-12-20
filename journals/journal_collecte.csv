@@ -1,0 +1,2 @@
+horodatage_utc,source,flux,url,sha256_reponse,nb_elements
+2026-12-20T11:43:45Z,SRC-007,CISA-KEV,https://raw.githubusercontent.com/cisagov/kev-data/main/known_exploited_vulnerabilities.json,995789d1d2691cf7b98643f2a1bf927ad3aeb4bc507d8ffbdd6b7907c1268bd1,30
