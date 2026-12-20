@@ -10,11 +10,11 @@
 
 ![Agent moncef-linux01 Active](../../docs/figures/agent_wazuh/capture1_agent_active.png)
 
-**Capture 2 : alertes de la règle 100100** (Threat Hunting, agent `moncef-linux01`, groupe `hb01`)
+**Capture 2 : alertes de la règle 100100** (Threat Hunting, agent `moncef-linux01`, groupe `hb01` ; 5 alertes, issues d'un rejeu de 30 lignes, voir ci-dessous)
 
 ![Alertes 100100 dans le tableau de bord](../../docs/figures/agent_wazuh/capture2_alerte_100100.png)
 
-Le tableau de bord compte 5 alertes sur 24 h. Le test `wazuh-logtest` de VAL-015 en prévoit 2 par rejeu des 12 lignes : l'écart est noté dans `journals/journal_validation.csv` (VAL-019).
+Le tableau de bord compte 5 alertes sur 24 h. Ce n'est pas le résultat attendu pour 12 lignes (2 alertes d'après VAL-015) : la première version de `replay-attack.sh` a rejoué **30 lignes** et non 12, car bash écrase la variable `LINES` avec la hauteur du terminal (30 lignes ici). Les horodatages relevés dans `alerts.json` le confirment : 5 alertes espacées de 6 s, une toutes les 6 lignes (lignes 6, 12, 18, 24 et 30 de l'attaque). Le script est corrigé (voir « Problèmes rencontrés » et VAL-019 dans `journals/journal_validation.csv`).
 
 ## 0. Préparation
 
@@ -85,11 +85,12 @@ Il copie, une ligne par seconde, les 12 premières lignes de l'IP `198.51.100.23
 grep "198.51.100.23" data/generated/zellige/auth.log | head -12 | tr -d '\r' | while IFS= read -r l; do echo "$l" | sudo tee -a /var/log/auth_test.log >/dev/null; sleep 1; done
 ```
 
-L'en-tête de la règle indique que 100100 se déclenche à la 6e ligne et que, à partir de la 8e, la règle native 5712 passe avant elle : c'est attendu.
+L'en-tête de la règle indique (test `wazuh-logtest`) que 100100 se déclenche à la 6e ligne et que, à partir de la 8e, la règle native 5712 passe avant elle. En réel, les alertes 100100 relevées tombent aux lignes 6, 12, 18, 24 et 30 : la règle continue de se déclencher après la 8e ligne, donc le masquage annoncé n'apparaît pas dans ces alertes (les alertes 5712 n'ont pas été comptées). Avec 12 lignes, on attend 2 alertes (lignes 6 et 12), ce qui reste à confirmer par un nouveau rejeu.
 
 ## Problèmes rencontrés
 
 - **Ports 1514 et 1515 injoignables** au premier essai alors que le ping Tailscale passait : le script s'est arrêté au contrôle des ports, sans rien installer. Corrigé avec Wassim, puis l'installation a été relancée.
+- **Rejeu de 30 lignes au lieu de 12** : `replay-attack.sh` rangeait le nombre de lignes dans une variable nommée `LINES`, un nom réservé de bash. Après une commande externe comme `sudo -v`, bash la remplace par la hauteur du terminal (30 lignes ici), donc `head -n "$LINES"` a pris 30 lignes. Reproduit avec un terminal de 30 lignes (30 lignes rejouées) et corrigé en renommant la variable `NB_LINES` (12 lignes rejouées avec des terminaux de 24, 30 et 50 lignes). Le défaut a été repéré grâce aux horodatages d'`alerts.json` relevés par Wassim.
 - **`ossec.conf` illisible sans `sudo`** : la première version du script lisait ce fichier (réservé à root) avec un `grep` simple et s'arrêtait après l'installation (`Permission denied`). Corrigé dans le script, qui peut être relancé sans danger : l'agent déjà installé n'est pas réinstallé et le bloc `<localfile>` n'est ajouté qu'une fois.
 
 ## Si l'agent reste « Disconnected »

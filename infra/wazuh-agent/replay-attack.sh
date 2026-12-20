@@ -8,7 +8,7 @@ SRC_LOG="${SRC_LOG:-data/generated/zellige/auth.log}"
 ATTACK_IP="${ATTACK_IP:-198.51.100.23}"
 AUTH_TEST_LOG="${AUTH_TEST_LOG:-/var/log/auth_test.log}"
 DELAY="${DELAY:-1}"
-LINES="${LINES_TO_REPLAY:-12}"
+NB_LINES="${LINES_TO_REPLAY:-12}"
 
 if [ "$(id -u)" -eq 0 ]; then SUDO=""; else SUDO="sudo"; fi
 
@@ -25,6 +25,6 @@ while IFS= read -r line; do
   printf '%s\n' "$line" | $SUDO tee -a "$AUTH_TEST_LOG" >/dev/null
   count=$((count + 1))
   sleep "$DELAY"
-done < <(tr -d '\r' < "$SRC_LOG" | grep -E "$ip_re" | head -n "$LINES")
+done < <(tr -d '\r' < "$SRC_LOG" | grep -E "$ip_re" | head -n "$NB_LINES")
 
 echo "$count lignes rejouées dans $AUTH_TEST_LOG. Wassim peut chercher l'alerte 100100 (capture 2)."
