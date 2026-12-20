@@ -3,7 +3,8 @@ Usage :
   docker exec NOM_MANAGER cat /var/ossec/logs/alerts/alerts.json | python scripts/wazuh_to_iris.py --url https://localhost --key CLE
   python scripts/wazuh_to_iris.py --url https://localhost --key CLE --demo
 Teste le 2026-12-19 contre DFIR-IRIS v2.4.29 (Docker, port 8444) avec --demo : cas cree.
-Non teste a ce jour avec une alerte reelle issue de Wazuh (aucun agent connecte).
+Teste le 2026-12-20 sur un fichier de 5 alertes reelles de la regle 100100 (agent moncef-linux01) : cas cree.
+Non teste : lecture directe de alerts.json du manager avec docker exec.
 """
 import argparse
 import json
