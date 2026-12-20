@@ -17,7 +17,7 @@ T(["Composant", "Ce qui a été fait", "Preuve", "Statut"],
 pagebreak()
 HH(1, "Détection d’anomalies par Isolation Forest")
 HH(2, "Objectif et principe")
-P("Les règles de chasse HB-01 et HB-03 dépendent de la configuration du profil (pays habituels, horaires de travail). Un modèle non supervisé apprend la « normale » d’une entreprise à partir de son propre historique, sans liste de pays ni d’horaires écrite à la main : c’est un signal complémentaire qui reste utilisable sur un profil inédit. L’algorithme retenu est l’Isolation Forest [14] : il isole chaque point par des coupures aléatoires, et les points atypiques sont isolés plus vite que les points ordinaires.")
+P("Les règles de chasse HB-01 et VPN-01 dépendent de la configuration du profil (pays habituels, horaires de travail). Un modèle non supervisé apprend la « normale » d’une entreprise à partir de son propre historique, sans liste de pays ni d’horaires écrite à la main : c’est un signal complémentaire qui reste utilisable sur un profil inédit. L’algorithme retenu est l’Isolation Forest [14] : il isole chaque point par des coupures aléatoires, et les points atypiques sont isolés plus vite que les points ordinaires.")
 T(["Variable", "Définition", "Rôle"],
   [["Heure (sinus, cosinus)", "Heure de la connexion projetée sur un cercle de 24 h", "Capter les connexions nocturnes"],
    ["Week-end", "1 si samedi ou dimanche", "Capter les jours inhabituels"],
@@ -34,10 +34,10 @@ HH(2, "Résultats et lecture")
 T(["Entreprise", "Méthode", "VP", "FP", "FN", "Précision", "Rappel", "F1"],
   [["Zellige Bank", "Isolation Forest v1", "2", "46", "3", "0,04", "0,40", "0,08"],
    ["Zellige Bank", "Isolation Forest v2", "5", "8", "0", "0,385", "1,00", "0,556"],
-   ["Zellige Bank", "Règle HB-03", "5", "0", "0", "1,00", "1,00", "1,00"],
+   ["Zellige Bank", "Règle VPN-01", "5", "0", "0", "1,00", "1,00", "1,00"],
    ["Harmattan Télécom", "Isolation Forest v1", "0", "20", "5", "0,00", "0,00", "0,00"],
    ["Harmattan Télécom", "Isolation Forest v2", "5", "4", "0", "0,556", "1,00", "0,714"],
-   ["Harmattan Télécom", "Règle HB-03", "5", "0", "0", "1,00", "1,00", "1,00"]],
+   ["Harmattan Télécom", "Règle VPN-01", "5", "0", "0", "1,00", "1,00", "1,00"]],
   [3.3, 3.6, 1.0, 1.0, 1.0, 2.0, 1.8, 1.7], "Détection d’anomalies sur 5 graines par entreprise (VP : vrais positifs, FP : faux positifs, FN : faux négatifs)", size=8)
 FIGURE(MP + "anomaly_eval.png", "Exécution de hunts/anomaly_eval.py (résultat de la version 2)", 14.5)
 P("La version 2 retrouve toutes les connexions injectées (rappel 1,00) mais produit des faux positifs : 8 pour 5 vraies détections chez Zellige Bank, 4 pour 5 chez Harmattan Télécom. La précision est donc insuffisante pour déclencher une alerte seule. Le modèle est présenté comme un signal de tri complémentaire qui classe les connexions pour l’analyste. La règle HB-03 garde de meilleurs résultats quand la configuration du profil est connue, mais elle dépend justement de cette configuration.")

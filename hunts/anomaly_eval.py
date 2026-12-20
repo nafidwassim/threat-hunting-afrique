@@ -43,7 +43,7 @@ def run(profile_id: str, seeds=(11, 12, 13, 14, 15), days: int = 14) -> dict:
         p = tp / (tp + fp) if tp + fp else 0.0; rc = tp / (tp + fn) if tp + fn else 0.0
         return {"tp": tp, "fp": fp, "fn": fn, "precision": round(p, 3), "recall": round(rc, 3),
                 "f1": round(2 * p * rc / (p + rc), 3) if p + rc else 0.0}
-    return {"profile": profile_id, "runs": len(rows), "iforest": agg("iforest"), "rule_HB-03": agg("rule")}
+    return {"profile": profile_id, "runs": len(rows), "iforest": agg("iforest"), "rule_VPN-01": agg("rule")}
 
 
 if __name__ == "__main__":

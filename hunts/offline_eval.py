@@ -1,4 +1,4 @@
-"""Évaluation hors ligne des hypothèses HB-01 (password spraying) et HB-03 (connexion VPN hors profil)
+"""Évaluation hors ligne des hypothèses HB-01 (password spraying) et VPN-01 (connexion VPN hors profil, logique distincte des hypothèses HB)
 sur les journaux synthétiques. Même logique que les requêtes Wazuh de hunts/wazuh/, rejouable sans SIEM.
 Usage : python hunts/offline_eval.py data/generated/zellige --profile config/profiles/zellige_bank_ma.yaml
 """
@@ -67,7 +67,7 @@ def evaluate(folder: Path, profile: dict) -> dict:
         return {"tp": tp, "fp": fp, "fn": fn, "precision": round(p, 3), "recall": round(r, 3)}
 
     return {"HB-01_password_spraying": {"alerts": len(a), **prf(truth_spray, flagged)},
-            "HB-03_vpn_hors_profil": {"alerts": len(v), **prf(truth_vpn, flagged_vpn)}}
+            "VPN-01_vpn_hors_profil": {"alerts": len(v), **prf(truth_vpn, flagged_vpn)}}
 
 
 if __name__ == "__main__":

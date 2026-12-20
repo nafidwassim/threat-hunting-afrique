@@ -76,7 +76,7 @@ def test_offline_hunts_detect_injected_attacks_and_baseline_is_quiet(tmp_path):
     prof = yaml.safe_load((ROOT / "config/profiles/harmattan_telecom_ci.yaml").read_text(encoding="utf-8"))
     normal_activity.generate(prof, 7, 3, tmp_path / "atk", ["spray", "offhours_vpn"])
     res = offline_eval.evaluate(tmp_path / "atk", prof)
-    assert res["HB-01_password_spraying"]["recall"] == 1.0 and res["HB-03_vpn_hors_profil"]["recall"] == 1.0
+    assert res["HB-01_password_spraying"]["recall"] == 1.0 and res["VPN-01_vpn_hors_profil"]["recall"] == 1.0
     normal_activity.generate(prof, 7, 3, tmp_path / "clean", [])
     auth = (tmp_path / "clean/auth.log").read_text().splitlines()
     assert offline_eval.detect_spray(auth) == [], "aucune fausse alerte attendue sur l'activité normale"
