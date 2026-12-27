@@ -178,10 +178,11 @@ def test_real_collect_journal_has_no_fabricated_sessions():
 def test_sources_follow_supervisor_decision():
     reg = sources.load()
     # décision de l'encadrant du 2026-12-07 : SRC-001 à 005, 007 et 009 sont utilisables sans réserve
-    for ok in ("SRC-001", "SRC-002", "SRC-003", "SRC-004", "SRC-005", "SRC-007", "SRC-009"):
+    # SRC-006 et SRC-008 : réserves levées par l'encadrant le 2026-12-27
+    for ok in ("SRC-001", "SRC-002", "SRC-003", "SRC-004", "SRC-005", "SRC-006", "SRC-007", "SRC-008", "SRC-009"):
         assert sources.require_validated(ok, reg)["id"] == ok
-    # validées avec réserves non levées -> bloquées (URL maCERT/CI-CERT, liste Telegram, journal avant session Tor)
-    for blocked in ("SRC-006", "SRC-008", "SRC-010"):
+    # SRC-010 : le code refuse toute collecte Tor (session manuelle, journal validé avant)
+    for blocked in ("SRC-010",):
         with pytest.raises(sources.SourceNotValidated):
             sources.require_validated(blocked, reg)
     # SRC-011 (abuse.ch, clé requise) n'est pas couverte par la décision ; source inconnue refusée
@@ -194,9 +195,10 @@ def test_sources_follow_supervisor_decision():
     assert sources.require_validated("X", ok)["name"] == "x"
 
 
-def test_telegram_has_no_channels_until_validated():
+def test_telegram_channels_are_the_validated_list():
     s = sources.load()["SRC-008"]
-    assert s["channels"] == [] and s["pending_conditions"], "aucun canal tant que l'encadrant n'a pas validé la liste (5 max)"
+    assert not s["pending_conditions"]
+    assert s["channels"] == ["ThreatHuntingFather", "ctinow", "cyberthreat_intel", "vxunderground", "Group_IB"]
 
 
 def test_tor_access_always_refused_in_collectors():
