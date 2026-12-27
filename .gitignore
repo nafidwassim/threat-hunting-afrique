@@ -9,3 +9,8 @@ __pycache__/
 data/raw/
 captures/
 *.log.gz
+# sorties de collecte TLP:AMBER (Telegram, dark web) : même masquées, jamais sur un dépôt public (seul le journal est versionné)
+data/intel/collected/*_SRC-008.json
+data/intel/collected/*_SRC-010.json
+# correctifs échangés entre membres, posés à la racine
+/*.patch
