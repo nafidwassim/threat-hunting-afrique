@@ -1,0 +1,11 @@
+# EXPORT FICTIF : donnees synthetiques inventees pour tester scripts/ingest_darkweb_export.py. Aucune donnee reelle.
+
+Annonce fictive 1 : acces VPN d'une banque imaginaire en vente. Contact : jean.dupont@example.org ou +33 1 99 00 12 34. Vendeur : @fictif_vendeur. Panneau : hxxps://panel[.]example/login ; serveur 198.51.100.23 ; domaine c2.example ; exploite CVE-2026-0001.
+
+---
+
+Annonce fictive 2 : base d'identifiants d'un operateur telecom imaginaire. Pseudo: Zorglub_fictif. Repondre a contact[at]example[.]net, telephone 06 39 98 12 34 ou +1 202-555-0143. Empreinte du fichier : 0a71eb9589cd674117c13c5bb2edf05e27ccf2d37d6699446c50d7778226dff0. Service cache : exemplefictifexemplefictifexemplefictifexemplefictifexem.onion.
+
+Trop court.
+
+Annonce fictive 3 : cartes de test en vente, par exemple 4000 0000 0000 0002, username=Neon_fictif. Messagerie : vendeur.fictif@example.net. Serveur de commande 203.0.113.7, version du kit du 2026-12-01 (pas un numero).
