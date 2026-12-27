@@ -23,7 +23,7 @@ sources:
      homepages: ["macert.gov.ma  # maCERT (Maroc) : domaine indiqué par la fiche Trusted Introducer ; page d'avis à confirmer",
                  "https://anssi.gouv.ci/  # ANSSI Côte d'Ivoire, qui supervise CI-CERT ; page des bulletins à confirmer"],
      feeds: ["https://www.ca.go.ke/sites/default/files/2026-07/Cyber%20Security%20Report%20Q4%202025-2026_1.pdf  # Kenya : rapport trimestriel de la Communications Authority (publication, pas un flux)"],
-     pending_conditions: ["Réserve de l'encadrant : URL exactes des bulletins maCERT et CI-CERT à renseigner (aucun flux officiel confirmé à ce jour)"],
+     pending_conditions: [], confirmation: "Réserve levée : validation confirmée par l'encadrant (message du 2026-12-27, à archiver)",
      legal_note: "Bulletins publics"}
   - {id: SRC-007, name: "Flux CTI ouverts (CISA KEV, CERT-EU)", type: cti_open, access: clearnet, collect: passive,
      url: "https://github.com/cisagov/kev-data", reliability: B, validation_status: "validated_by_supervisor (2026-12-07)",
@@ -32,12 +32,12 @@ sources:
              "https://cert.europa.eu/publications/security-advisories-rss  # RSS 2.0, avis de sécurité CERT-EU"],
      pending_conditions: [], legal_note: "Flux publics sans abonnement. abuse.ch (URLhaus/ThreatFox) traité à part dans SRC-011 car il exige une clé"}
   - {id: SRC-008, name: "Canaux Telegram publics (liste à fixer)", type: telegram_public, access: clearnet, collect: passive,
-     url: "", reliability: F, validation_status: "validated_by_supervisor (2026-12-07)", channels: [],
+     url: "", reliability: F, validation_status: "validated_by_supervisor (2026-12-07)", channels: ["ThreatHuntingFather", "ctinow", "cyberthreat_intel", "vxunderground", "Group_IB"],
      proposed_channels: [{name: "SOC Threat Hunting (@threathunting)", url: "https://t.me/s/threathunting", role: "veille générale threat hunting (liens d'articles et d'outils), pas de lien spécifique Afrique, posts non datés sur l'aperçu web", status: "à soumettre à l'encadrant"}],
-     pending_conditions: ["Réserve de l'encadrant : envoyer d'abord la liste des canaux (5 maximum) pour validation"],
+     pending_conditions: [], confirmation: "Liste de 5 canaux validée par l'encadrant (message du 2026-12-27, à archiver)",
      rules: ["Canaux publics via t.me/s uniquement", "Aucun compte, aucune interaction, aucun téléchargement",
              "Données personnelles masquées ; rien de brut sur GitHub ni dans le rapport"],
-     legal_note: "Aucun canal collecté tant que la liste n'est pas validée par l'encadrant"}
+     legal_note: "Seuls les 5 canaux de la liste validée sont collectés ; texte public uniquement, aucun fichier téléchargé"}
   - {id: SRC-009, name: "Ahmia (index public de services .onion)", type: darkweb_index, access: clearnet, collect: passive,
      url: "https://ahmia.fi", reliability: F, validation_status: "validated_by_supervisor (2026-12-07)", pending_conditions: [],
      rules: ["Métadonnées uniquement (clearnet)", "Aucun accès .onion depuis cette entrée : voir SRC-010"],
