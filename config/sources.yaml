@@ -34,7 +34,7 @@ sources:
   - {id: SRC-008, name: "Canaux Telegram publics (liste à fixer)", type: telegram_public, access: clearnet, collect: passive,
      url: "", reliability: F, validation_status: "validated_by_supervisor (2026-12-07)", channels: ["ThreatHuntingFather", "ctinow", "cyberthreat_intel", "vxunderground", "Group_IB"],
      proposed_channels: [{name: "SOC Threat Hunting (@threathunting)", url: "https://t.me/s/threathunting", role: "veille générale threat hunting (liens d'articles et d'outils), pas de lien spécifique Afrique, posts non datés sur l'aperçu web", status: "à soumettre à l'encadrant"}],
-     pending_conditions: [], confirmation: "Liste de 5 canaux validée par l'encadrant (message du 2026-12-27, à archiver)",
+     pending_conditions: [], confirmation: "Liste de 5 canaux validée oralement par l'encadrant le 27/12/2026",
      rules: ["Canaux publics via t.me/s uniquement", "Aucun compte, aucune interaction, aucun téléchargement",
              "Données personnelles masquées ; rien de brut sur GitHub ni dans le rapport"],
      legal_note: "Seuls les 5 canaux de la liste validée sont collectés ; texte public uniquement, aucun fichier téléchargé"}
