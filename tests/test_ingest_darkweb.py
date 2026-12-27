@@ -95,10 +95,9 @@ def test_source_non_prevue_refusee(tmp_path):
         ing.check_source("SRC-007", _registry(tmp_path))
 
 
-def test_registre_reel_refuse_aujourdhui_src_008_et_le_journal_reel_vide_refuse_src_010():
-    # État du dépôt : réserves non levées et aucune session validée -> le script doit refuser.
-    with pytest.raises(SourceNotValidated):
-        ing.check_source("SRC-008")
+def test_registre_reel_accepte_src_008_et_le_journal_reel_vide_refuse_src_010():
+    # État du dépôt : liste des canaux SRC-008 validée le 2026-12-27 -> acceptée ; aucune session .onion validée -> refus.
+    assert ing.check_source("SRC-008")["channels"]
     if len(list(csv.DictReader(open(ROOT / "journals/journal_collecte_darkweb.csv", encoding="utf-8")))) == 0:
         with pytest.raises(SourceNotValidated):
             ing.check_source("SRC-010")
